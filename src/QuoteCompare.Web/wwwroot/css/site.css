@@ -47,7 +47,7 @@ input[aria-invalid="true"], .input-validation-error { border-color: var(--error)
 .quote-row { min-inline-size: 0; margin: 1rem 0 0; padding: .8rem; border: 1px solid var(--line); border-radius: 6px; background: #f7f9fd; }
 .quote-row legend { padding-inline: .35rem; color: var(--blue); font-size: .83rem; font-weight: 800; }
 .quote-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
-.deposit-fields { grid-column: span 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; align-items: end; }
+.deposit-fields { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; align-items: end; }
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; margin-block-start: 1rem; }
 .button { display: inline-flex; align-items: center; justify-content: center; min-block-size: 44px; padding: .55rem .85rem; border: 1px solid var(--line); border-radius: 6px; color: var(--blue); background: var(--surface); text-decoration: none; font-weight: 750; font-size: .86rem; }
 .button.primary { background: var(--blue); color: white; border-color: var(--blue); }
@@ -90,5 +90,4 @@ thead { background: var(--navy); color: white; font-size: .85rem; }
 @media (max-width: 350px) {
     .shell { width: calc(100% - 1rem); }
     .quote-fields { grid-template-columns: 1fr; }
-    .deposit-fields { grid-column: 1 / -1; }
 }
