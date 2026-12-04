@@ -1,6 +1,6 @@
 namespace QuoteCompare.Core;
 
-public sealed record Quote(string Supplier, decimal Price, decimal Shipping, int DeliveryDays, decimal DepositPercent, decimal? FixedDeposit = null)
+public sealed record Quote(string Supplier, decimal Price, decimal Shipping, int? DeliveryDays, decimal DepositPercent, decimal? FixedDeposit = null)
 {
     public decimal Total => Price + Shipping;
 

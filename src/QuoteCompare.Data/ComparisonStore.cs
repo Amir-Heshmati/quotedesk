@@ -21,7 +21,7 @@ public sealed class SavedQuote
     public string Supplier { get; set; } = "";
     public decimal Price { get; set; }
     public decimal Shipping { get; set; }
-    public int DeliveryDays { get; set; }
+    public int? DeliveryDays { get; set; }
     public decimal DepositPercent { get; set; }
     public decimal? FixedDeposit { get; set; }
 }

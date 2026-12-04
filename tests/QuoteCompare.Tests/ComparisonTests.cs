@@ -24,7 +24,7 @@ public sealed class ComparisonTests
         await using var connection = new SqliteConnection("Data Source=:memory:");
         await connection.OpenAsync();
         var options = new DbContextOptionsBuilder<ComparisonDbContext>().UseSqlite(connection).Options;
-        var quotes = new[] { new Quote("First", 100, 25, 3, 12.5m), new Quote("Second", 101, 0, 8, 0, 19m) };
+        var quotes = new[] { new Quote("First", 100, 25, 3, 12.5m), new Quote("Second", 101, 0, null, 0, 19m) };
         int id;
         await using (var context = new ComparisonDbContext(options))
         {
@@ -78,5 +78,32 @@ public sealed class ComparisonTests
         await using var query = connection.CreateCommand();
         query.CommandText = "SELECT CAST(Price AS INTEGER) + CAST(Shipping AS INTEGER) FROM SavedQuote";
         Assert.Equal(1080L, await query.ExecuteScalarAsync());
+    }
+
+    [Fact]
+    public async Task MakesLegacyDeliveryOptionalWithoutLosingExistingQuotes()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var options = new DbContextOptionsBuilder<ComparisonDbContext>().UseSqlite(connection).Options;
+        await using var context = new ComparisonDbContext(options);
+        await context.Database.ExecuteSqlRawAsync("""
+            CREATE TABLE Comparisons (Id INTEGER PRIMARY KEY, Title TEXT NOT NULL);
+            CREATE TABLE SavedQuote (
+                Id INTEGER PRIMARY KEY, Supplier TEXT NOT NULL, Price TEXT NOT NULL, Shipping TEXT NOT NULL,
+                DeliveryDays INTEGER NOT NULL, DepositPercent TEXT NOT NULL, FixedDeposit TEXT NULL, SavedComparisonId INTEGER NULL
+            );
+            INSERT INTO Comparisons VALUES (1, 'Existing');
+            INSERT INTO SavedQuote VALUES (1, 'Supplier', '5000', '100', 3, '0', '1000', 1);
+            """);
+        await ComparisonDatabase.InitializeAsync(context);
+        await ComparisonDatabase.InitializeAsync(context);
+        var store = new ComparisonStore(context);
+        var saved = await store.FindAsync(1, CancellationToken.None);
+        Assert.Equal(new Quote("Supplier", 5000, 100, 3, 0, 1000), Assert.Single(saved!.Quotes));
+
+        int id = await store.SaveAsync("New", [new Quote("Supplier", 200, 0, null, 0)], CancellationToken.None);
+        var added = await store.FindAsync(id, CancellationToken.None);
+        Assert.Null(Assert.Single(added!.Quotes).DeliveryDays);
     }
 }
