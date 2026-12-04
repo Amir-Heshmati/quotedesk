@@ -24,7 +24,7 @@ public sealed class ComparisonTests
         await using var connection = new SqliteConnection("Data Source=:memory:");
         await connection.OpenAsync();
         var options = new DbContextOptionsBuilder<ComparisonDbContext>().UseSqlite(connection).Options;
-        var quotes = new[] { new Quote("First", 100, 25, 3, 12.5m), new Quote("Second", 101, 0, 8, 0) };
+        var quotes = new[] { new Quote("First", 100, 25, 3, 12.5m), new Quote("Second", 101, 0, 8, 0, 19m) };
         int id;
         await using (var context = new ComparisonDbContext(options))
         {
@@ -37,6 +37,46 @@ public sealed class ComparisonTests
         var saved = await store.FindAsync(id, CancellationToken.None);
         Assert.NotNull(saved);
         Assert.Equal(quotes, saved.Quotes);
-        Assert.Equal(new ComparisonSummary(id, "Sample", 2), Assert.Single(await store.RecentAsync(CancellationToken.None)));
+        Assert.Equal(19m, saved.Quotes[1].Deposit);
+        Assert.Equal(new ComparisonSummary(id, "Sample", 2), Assert.Single((await store.RecentAsync(1, CancellationToken.None)).Items));
+    }
+
+    [Fact]
+    public async Task PaginatesAndDeletesComparisons()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var options = new DbContextOptionsBuilder<ComparisonDbContext>().UseSqlite(connection).Options;
+        await using var context = new ComparisonDbContext(options);
+        await ComparisonDatabase.InitializeAsync(context);
+        var store = new ComparisonStore(context);
+        var token = CancellationToken.None;
+        var quote = new Quote("Example", 100, 0, 1, 0);
+        int first = await store.SaveAsync("First", [quote], token);
+        for (int index = 0; index < 5; index++)
+            await store.SaveAsync($"Comparison {index}", [quote], token);
+
+        Assert.Equal(5, (await store.RecentAsync(1, token)).Items.Count);
+        Assert.Equal(first, Assert.Single((await store.RecentAsync(2, token)).Items).Id);
+        Assert.True(await store.DeleteAsync(first, token));
+        Assert.Null(await store.FindAsync(first, token));
+        Assert.False(await store.DeleteAsync(first, token));
+        Assert.Equal(1, (await store.RecentAsync(2, token)).Number);
+    }
+
+    [Fact]
+    public async Task ConvertsLegacyPricesToRialOnce()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        var options = new DbContextOptionsBuilder<ComparisonDbContext>().UseSqlite(connection).Options;
+        await using var context = new ComparisonDbContext(options);
+        await context.Database.ExecuteSqlRawAsync("CREATE TABLE SavedQuote (Price TEXT, Shipping TEXT)");
+        await context.Database.ExecuteSqlRawAsync("INSERT INTO SavedQuote VALUES ('101', '7')");
+        await ComparisonDatabase.InitializeAsync(context);
+        await ComparisonDatabase.InitializeAsync(context);
+        await using var query = connection.CreateCommand();
+        query.CommandText = "SELECT CAST(Price AS INTEGER) + CAST(Shipping AS INTEGER) FROM SavedQuote";
+        Assert.Equal(1080L, await query.ExecuteScalarAsync());
     }
 }
