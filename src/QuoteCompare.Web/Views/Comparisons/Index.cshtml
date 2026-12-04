@@ -34,15 +34,17 @@
                             <label class="field" asp-for="Quotes[index].DeliveryDays">تحویل (روز)
                                 <input asp-for="Quotes[index].DeliveryDays" type="text" inputmode="numeric" required />
                             </label>
-                            <label class="field" asp-for="Quotes[index].DepositMode">نوع پیش‌پرداخت
-                                <select asp-for="Quotes[index].DepositMode">
-                                    <option value="percent">درصدی</option>
-                                    <option value="amount">مبلغ به ریال</option>
-                                </select>
-                            </label>
-                            <label class="field" asp-for="Quotes[index].DepositValue">مقدار پیش‌پرداخت
-                                <input asp-for="Quotes[index].DepositValue" type="text" inputmode="decimal" required />
-                            </label>
+                            <div class="deposit-fields">
+                                <label class="field" asp-for="Quotes[index].DepositMode">نوع پیش‌پرداخت
+                                    <select asp-for="Quotes[index].DepositMode">
+                                        <option value="percent">درصدی</option>
+                                        <option value="amount">مبلغ به ریال</option>
+                                    </select>
+                                </label>
+                                <label class="field" asp-for="Quotes[index].DepositValue">مقدار پیش‌پرداخت
+                                    <input asp-for="Quotes[index].DepositValue" type="text" inputmode="decimal" required />
+                                </label>
+                            </div>
                         </div>
                         <button class="remove" type="button" data-remove-offer hidden>حذف پیشنهاد</button>
                     </fieldset>
