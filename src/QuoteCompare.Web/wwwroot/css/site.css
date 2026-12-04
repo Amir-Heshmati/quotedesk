@@ -28,7 +28,7 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; color: var(--ink); background: var(--ground); font: 1rem/1.65 Vazirmatn, Tahoma, sans-serif; }
-:focus-visible { outline: 3px solid #806013; outline-offset: 3px; }
+:focus-visible, .deposit-entry:has(> input:focus-visible) { outline: 3px solid #806013; outline-offset: 3px; }
 a { color: var(--blue); }
 button, input, select { font: inherit; }
 button { cursor: pointer; }
@@ -73,7 +73,6 @@ input[aria-invalid="true"], .input-validation-error { border-color: var(--error)
 .deposit-entry { display: grid; min-inline-size: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
 .deposit-entry:has([data-percent-mark]:not([hidden])) { grid-template-columns: minmax(0, 1fr) 2.4rem; }
 .deposit-entry:has(.input-validation-error) { border-color: var(--error); }
-.deposit-entry:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
 .deposit-entry > input { border: 0; background: transparent; }
 .deposit-entry > input:focus-visible { outline: none; }
 .deposit-entry [data-percent-mark]:not([hidden]) {
@@ -81,7 +80,6 @@ input[aria-invalid="true"], .input-validation-error { border-color: var(--error)
     background: var(--wash); color: #173c9d; font-weight: 800;
     border-inline-start: 1px solid var(--line); border-radius: 5px 0 0 5px;
 }
-.deposit-entry:focus-within [data-percent-mark]:not([hidden]) { color: white; background: var(--blue); border-color: var(--blue); }
 .recent { list-style: none; padding: 0; margin: 0; }
 .recent li { display: flex; justify-content: space-between; align-items: start; gap: .7rem; border-block-start: 1px solid var(--line); padding-block: .7rem; overflow-wrap: anywhere; }
 .recent li a { text-decoration-thickness: 1px; text-underline-offset: .2em; }

@@ -146,8 +146,20 @@ export function wireQuoteInputs(rows) {
         }
         lastValid.set(field, field.value);
     }
-    rows.addEventListener('input', event => { if (!event.isComposing) clean(event.target); });
-    rows.addEventListener('compositionend', event => clean(event.target));
+    function finishInput(event) {
+        const field = event.target;
+        if (!field.matches(selector) || event.isComposing) return;
+
+        // Some keyboards apply the edit before it can be intercepted in beforeinput.
+        if (field.dataset.defaultZero === 'true' && event.data && allowed(field, event.data)) {
+            field.value = event.data;
+            field.setSelectionRange(field.value.length, field.value.length);
+        }
+        clean(field);
+    }
+
+    rows.addEventListener('input', finishInput);
+    rows.addEventListener('compositionend', finishInput);
 
     rows.querySelectorAll('.quote-row').forEach(offer => {
         updateDeposit(offer);
