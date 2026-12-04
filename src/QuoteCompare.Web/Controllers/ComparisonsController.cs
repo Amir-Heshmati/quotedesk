@@ -7,10 +7,10 @@ namespace QuoteCompare.Web.Controllers;
 public sealed class ComparisonsController(IComparisonStore store) : Controller
 {
     [HttpGet]
-    public async Task<IActionResult> Index(bool sample, CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(int page = 1, CancellationToken cancellationToken = default)
     {
-        ViewData["Recent"] = await store.RecentAsync(cancellationToken);
-        return View(sample ? ComparisonForm.Sample() : ComparisonForm.Blank());
+        ViewData["Recent"] = await store.RecentAsync(page, cancellationToken);
+        return View(ComparisonForm.Blank());
     }
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -18,12 +18,20 @@ public sealed class ComparisonsController(IComparisonStore store) : Controller
     {
         if (!ModelState.IsValid)
         {
-            ViewData["Recent"] = await store.RecentAsync(cancellationToken);
+            ViewData["Recent"] = await store.RecentAsync(1, cancellationToken);
             return View("Index", form);
         }
 
         int id = await store.SaveAsync(form.Title.Trim(), form.ToQuotes(), cancellationToken);
         return RedirectToAction(nameof(Details), new { id });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(int id, int page, CancellationToken cancellationToken)
+    {
+        bool deleted = await store.DeleteAsync(id, cancellationToken);
+        TempData["Notice"] = deleted ? "مقایسه حذف شد." : "این مقایسه پیدا نشد.";
+        return RedirectToAction(nameof(Index), new { page });
     }
 
     [HttpGet]

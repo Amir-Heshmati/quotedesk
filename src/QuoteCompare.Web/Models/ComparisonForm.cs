@@ -19,19 +19,9 @@ public sealed class ComparisonForm
 
     public static ComparisonForm Blank() => new() { Quotes = [new(), new()] };
 
-    public static ComparisonForm Sample() => new()
-    {
-        Title = "خرید تجهیزات ایمنی کارگاه",
-        Quotes =
-        [
-            new() { Supplier = "صنایع آریا", Price = 96_000_000, Shipping = 8_000_000, DeliveryDays = 7, DepositPercent = 30 },
-            new() { Supplier = "تامین سپهر", Price = 102_000_000, Shipping = 0, DeliveryDays = 3, DepositPercent = 50 },
-            new() { Supplier = "تجهیزات البرز", Price = 95_000_000, Shipping = 12_000_000, DeliveryDays = 2, DepositPercent = 20 }
-        ]
-    };
 }
 
-public sealed class QuoteForm
+public sealed class QuoteForm : IValidatableObject
 {
     [Required(ErrorMessage = "نام تامین‌کننده را وارد کنید.")]
     [StringLength(80, ErrorMessage = "نام تامین‌کننده حداکثر ۸۰ نویسه است.")]
@@ -39,12 +29,12 @@ public sealed class QuoteForm
 
     [ModelBinder(BinderType = typeof(PersianNumberBinder))]
     [Required(ErrorMessage = "مبلغ پیشنهاد را وارد کنید.")]
-    [Range(typeof(long), "1", "1000000000000", ErrorMessage = "مبلغ پیشنهاد باید بین ۱ تا یک تریلیون تومان باشد.")]
+    [Range(typeof(long), "1", "10000000000000", ErrorMessage = "مبلغ پیشنهاد باید بین ۱ تا ده تریلیون ریال باشد.")]
     public long? Price { get; set; }
 
     [ModelBinder(BinderType = typeof(PersianNumberBinder))]
     [Required(ErrorMessage = "هزینه حمل را وارد کنید.")]
-    [Range(typeof(long), "0", "1000000000000", ErrorMessage = "هزینه حمل باید بین صفر تا یک تریلیون تومان باشد.")]
+    [Range(typeof(long), "0", "10000000000000", ErrorMessage = "هزینه حمل باید بین صفر تا ده تریلیون ریال باشد.")]
     public long? Shipping { get; set; } = 0;
 
     [ModelBinder(BinderType = typeof(PersianNumberBinder))]
@@ -52,10 +42,30 @@ public sealed class QuoteForm
     [Range(0, 3650, ErrorMessage = "زمان تحویل باید بین صفر تا ۳٬۶۵۰ روز باشد.")]
     public int? DeliveryDays { get; set; }
 
-    [ModelBinder(BinderType = typeof(PersianNumberBinder))]
-    [Required(ErrorMessage = "درصد پیش‌پرداخت را وارد کنید.")]
-    [Range(typeof(decimal), "0", "100", ErrorMessage = "درصد پیش‌پرداخت باید بین صفر تا ۱۰۰ باشد.")]
-    public decimal? DepositPercent { get; set; }
+    public string DepositMode { get; set; } = "percent";
 
-    public Quote ToQuote() => new(Supplier.Trim(), Price!.Value, Shipping!.Value, DeliveryDays!.Value, DepositPercent!.Value);
+    [ModelBinder(BinderType = typeof(PersianNumberBinder))]
+    [Required(ErrorMessage = "مقدار پیش‌پرداخت را وارد کنید.")]
+    public decimal? DepositValue { get; set; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (DepositMode is not ("percent" or "amount"))
+        {
+            yield return new ValidationResult("نوع پیش‌پرداخت را انتخاب کنید.", [nameof(DepositMode)]);
+        }
+        else if (DepositMode == "percent" && DepositValue is < 0 or > 100)
+        {
+            yield return new ValidationResult("درصد پیش‌پرداخت باید بین صفر تا ۱۰۰ باشد.", [nameof(DepositValue)]);
+        }
+        else if (DepositMode == "amount" && DepositValue is decimal amount &&
+                 (amount < 0 || amount != decimal.Truncate(amount) || amount > Price + Shipping))
+        {
+            yield return new ValidationResult("پیش‌پرداخت ریالی باید عدد صحیحی بین صفر و هزینه نهایی باشد.", [nameof(DepositValue)]);
+        }
+    }
+
+    public Quote ToQuote() => new(Supplier.Trim(), Price!.Value, Shipping!.Value, DeliveryDays!.Value,
+        DepositMode == "percent" ? DepositValue!.Value : 0,
+        DepositMode == "amount" ? DepositValue!.Value : null);
 }

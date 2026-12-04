@@ -21,7 +21,7 @@ builder.Services.AddControllersWithViews();
 var app = builder.Build();
 await using (var scope = app.Services.CreateAsyncScope())
 {
-    await scope.ServiceProvider.GetRequiredService<ComparisonDbContext>().Database.EnsureCreatedAsync();
+    await ComparisonDatabase.InitializeAsync(scope.ServiceProvider.GetRequiredService<ComparisonDbContext>());
 }
 
 if (!app.Environment.IsDevelopment())

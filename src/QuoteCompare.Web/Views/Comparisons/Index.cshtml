@@ -2,7 +2,7 @@
 @model QuoteCompare.Web.Models.ComparisonForm
 @{
     ViewData["Title"] = "مقایسه پیش‌فاکتورها";
-    var recent = (IReadOnlyList<ComparisonSummary>)ViewData["Recent"]!;
+    var recent = (ComparisonPage)ViewData["Recent"]!;
 }
 <section class="intro">
     <h1>مقایسه پیش‌فاکتورها</h1>
@@ -25,17 +25,23 @@
                             <label class="field supplier-field" asp-for="Quotes[index].Supplier">نام تامین‌کننده
                                 <input asp-for="Quotes[index].Supplier" required maxlength="80" />
                             </label>
-                            <label class="field" asp-for="Quotes[index].Price">مبلغ پیش‌فاکتور
+                            <label class="field" asp-for="Quotes[index].Price">مبلغ پیش‌فاکتور (ریال)
                                 <input asp-for="Quotes[index].Price" type="text" inputmode="numeric" required />
                             </label>
-                            <label class="field" asp-for="Quotes[index].Shipping">هزینه حمل
+                            <label class="field" asp-for="Quotes[index].Shipping">هزینه حمل (ریال)
                                 <input asp-for="Quotes[index].Shipping" type="text" inputmode="numeric" required />
                             </label>
                             <label class="field" asp-for="Quotes[index].DeliveryDays">تحویل (روز)
                                 <input asp-for="Quotes[index].DeliveryDays" type="text" inputmode="numeric" required />
                             </label>
-                            <label class="field" asp-for="Quotes[index].DepositPercent">پیش‌پرداخت (درصد)
-                                <input asp-for="Quotes[index].DepositPercent" type="text" inputmode="decimal" required />
+                            <label class="field" asp-for="Quotes[index].DepositMode">نوع پیش‌پرداخت
+                                <select asp-for="Quotes[index].DepositMode">
+                                    <option value="percent">درصدی</option>
+                                    <option value="amount">مبلغ به ریال</option>
+                                </select>
+                            </label>
+                            <label class="field" asp-for="Quotes[index].DepositValue">مقدار پیش‌پرداخت
+                                <input asp-for="Quotes[index].DepositValue" type="text" inputmode="decimal" required />
                             </label>
                         </div>
                         <button class="remove" type="button" data-remove-offer hidden>حذف پیشنهاد</button>
@@ -49,18 +55,42 @@
         </form>
     </section>
     <aside class="panel">
-        <h2>راهنمای مقایسه</h2>
-        <p class="muted">مبلغ‌ها به تومان‌اند. پیشنهادهای مربوط به یک خرید و مقدار یکسان را وارد کنید.</p>
-        <div class="actions"><a class="button" asp-action="Index" asp-route-sample="true">بارگذاری نمونه</a></div>
-        @if (recent.Count > 0)
+        <h2>مقایسه‌های اخیر</h2>
+        @if (TempData["Notice"] is string notice)
         {
-            <h2 class="recent-title">مقایسه‌های اخیر</h2>
+            <p class="notice" role="status">@notice</p>
+        }
+        @if (recent.Items.Count > 0)
+        {
             <ul class="recent">
-                @foreach (var item in recent)
+                @foreach (var item in recent.Items)
                 {
-                    <li><a asp-action="Details" asp-route-id="@item.Id">@item.Title</a><small>@PersianNumber.Digits(item.QuoteCount.ToString()) پیشنهاد</small></li>
+                    <li>
+                        <div><a asp-action="Details" asp-route-id="@item.Id">@item.Title</a><small>@PersianNumber.Digits(item.QuoteCount.ToString()) پیشنهاد</small></div>
+                        <form asp-action="Delete" asp-route-id="@item.Id" asp-route-page="@recent.Number" method="post" data-delete-comparison>
+                            <button class="delete-link" type="submit" aria-label="حذف مقایسه @item.Title">حذف</button>
+                        </form>
+                    </li>
                 }
             </ul>
+            @if (recent.TotalPages > 1)
+            {
+                <nav aria-label="صفحه‌بندی مقایسه‌ها" class="pagination">
+                    @if (recent.Number > 1)
+                    {
+                        <a asp-action="Index" asp-route-page="@(recent.Number - 1)">قبلی</a>
+                    }
+                    <span>صفحه @PersianNumber.Digits(recent.Number.ToString()) از @PersianNumber.Digits(recent.TotalPages.ToString())</span>
+                    @if (recent.Number < recent.TotalPages)
+                    {
+                        <a asp-action="Index" asp-route-page="@(recent.Number + 1)">بعدی</a>
+                    }
+                </nav>
+            }
+        }
+        else
+        {
+            <p class="muted">هنوز مقایسه‌ای ذخیره نشده است.</p>
         }
     </aside>
 </div>

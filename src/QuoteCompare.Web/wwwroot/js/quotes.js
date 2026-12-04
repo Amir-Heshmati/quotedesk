@@ -6,7 +6,7 @@ if (rows && add && rows.firstElementChild) {
         const offers = [...rows.children];
         offers.forEach((offer, index) => {
             offer.querySelector('[data-row-title]').textContent = 'پیشنهاد ' + new Intl.NumberFormat('fa-IR').format(index + 1);
-            offer.querySelectorAll('input').forEach(input => {
+            offer.querySelectorAll('input, select').forEach(input => {
                 const field = input.name.split('.').at(-1);
                 input.name = 'Quotes[' + index + '].' + field;
                 input.id = 'Quotes_' + index + '__' + field;
@@ -26,6 +26,7 @@ if (rows && add && rows.firstElementChild) {
             input.classList.remove('input-validation-error');
             input.removeAttribute('aria-invalid');
         });
+        offer.querySelector('select').value = 'percent';
         rows.append(offer);
         renumber();
         offer.querySelector('input').focus();
@@ -40,6 +41,12 @@ if (rows && add && rows.firstElementChild) {
     });
     renumber();
 }
+
+document.querySelectorAll('[data-delete-comparison]').forEach(form => {
+    form.addEventListener('submit', event => {
+        if (!window.confirm('این مقایسه و همه پیشنهادهای آن حذف شوند؟')) event.preventDefault();
+    });
+});
 
 const sort = document.querySelector('#compare-sort');
 const comparison = document.querySelector('#comparison-rows');
