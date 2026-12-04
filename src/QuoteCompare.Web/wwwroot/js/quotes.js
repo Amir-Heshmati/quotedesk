@@ -30,7 +30,7 @@ if (rows && add && rows.firstElementChild) {
         if (rows.children.length >= 10) return;
         const offer = offerTemplate.cloneNode(true);
         offer.querySelectorAll('input').forEach(input => {
-            input.value = input.name.endsWith('.Shipping') ? '0' : '';
+            input.value = /\.(Price|Shipping|DepositValue)$/.test(input.name) ? '۰' : '';
             input.classList.remove('input-validation-error');
             input.removeAttribute('aria-invalid');
         });
@@ -69,7 +69,8 @@ const comparison = document.querySelector('#comparison-rows');
 if (sort && comparison) {
     sort.addEventListener('change', () => {
         const key = sort.value;
-        const sorted = [...comparison.rows].sort((a, b) => Number(a.dataset[key]) - Number(b.dataset[key]));
+        const value = row => row.dataset[key] === '' || row.dataset[key] == null ? Infinity : Number(row.dataset[key]);
+        const sorted = [...comparison.rows].sort((a, b) => value(a) - value(b));
         comparison.append(...sorted);
     });
 }

@@ -6,8 +6,8 @@ namespace QuoteCompare.Web.Models;
 
 public sealed class ComparisonForm
 {
-    [Required(ErrorMessage = "نام خرید را وارد کنید.")]
-    [StringLength(100, ErrorMessage = "نام خرید حداکثر ۱۰۰ نویسه است.")]
+    [Required(ErrorMessage = "عنوان مقایسه را وارد کنید.")]
+    [StringLength(100, ErrorMessage = "عنوان مقایسه حداکثر ۱۰۰ نویسه است.")]
     public string Title { get; set; } = "";
 
     [Required(ErrorMessage = "پیشنهادها را وارد کنید.")]
@@ -30,7 +30,7 @@ public sealed class QuoteForm : IValidatableObject
     [ModelBinder(BinderType = typeof(PersianNumberBinder))]
     [Required(ErrorMessage = "مبلغ پیشنهاد را وارد کنید.")]
     [Range(typeof(long), "1", "10000000000000", ErrorMessage = "مبلغ پیشنهاد باید بین ۱ تا ده تریلیون ریال باشد.")]
-    public long? Price { get; set; }
+    public long? Price { get; set; } = 0;
 
     [ModelBinder(BinderType = typeof(PersianNumberBinder))]
     [Required(ErrorMessage = "هزینه حمل را وارد کنید.")]
@@ -38,7 +38,6 @@ public sealed class QuoteForm : IValidatableObject
     public long? Shipping { get; set; } = 0;
 
     [ModelBinder(BinderType = typeof(PersianNumberBinder))]
-    [Required(ErrorMessage = "زمان تحویل را وارد کنید.")]
     [Range(0, 3650, ErrorMessage = "زمان تحویل باید بین صفر تا ۳٬۶۵۰ روز باشد.")]
     public int? DeliveryDays { get; set; }
 
@@ -46,7 +45,7 @@ public sealed class QuoteForm : IValidatableObject
 
     [ModelBinder(BinderType = typeof(PersianNumberBinder))]
     [Required(ErrorMessage = "مقدار پیش‌پرداخت را وارد کنید.")]
-    public decimal? DepositValue { get; set; }
+    public decimal? DepositValue { get; set; } = 0;
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
@@ -65,7 +64,7 @@ public sealed class QuoteForm : IValidatableObject
         }
     }
 
-    public Quote ToQuote() => new(Supplier.Trim(), Price!.Value, Shipping!.Value, DeliveryDays!.Value,
+    public Quote ToQuote() => new(Supplier.Trim(), Price!.Value, Shipping!.Value, DeliveryDays,
         DepositMode == "percent" ? DepositValue!.Value : 0,
         DepositMode == "amount" ? DepositValue!.Value : null);
 }

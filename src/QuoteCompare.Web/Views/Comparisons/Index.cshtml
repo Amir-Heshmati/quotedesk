@@ -6,15 +6,15 @@
 }
 <section class="intro">
     <h1>مقایسه پیش‌فاکتورها</h1>
-    <p>پیشنهادهای یک خرید را از نظر هزینه نهایی، پیش‌پرداخت و زمان تحویل کنار هم ببینید.</p>
+    <p>پیشنهادهای مربوط به یک کالا یا خدمت را کنار هم مقایسه کنید.</p>
 </section>
 <div class="workspace">
     <section class="panel">
         <h2>ثبت مقایسه</h2>
         <form asp-action="Create" method="post" novalidate>
             <div asp-validation-summary="ModelOnly" role="alert"></div>
-            <label class="field" asp-for="Title">عنوان خرید
-                <input asp-for="Title" required maxlength="100" aria-describedby="Title-error" placeholder="مثلا خرید تجهیزات ایمنی کارگاه" />
+            <label class="field" asp-for="Title">عنوان مقایسه
+                <input asp-for="Title" required maxlength="100" aria-describedby="Title-error" placeholder="مثلا تامین تجهیزات یا نصب و راه‌اندازی" />
                 <span asp-validation-for="Title" id="Title-error"></span>
             </label>
             <span asp-validation-for="Quotes"></span>
@@ -36,8 +36,8 @@
                                 <input asp-for="Quotes[index].Shipping" type="text" inputmode="numeric" data-rial aria-describedby="@($"Quotes_{index}__Shipping-error")" required />
                                 <span asp-validation-for="Quotes[index].Shipping" id="@($"Quotes_{index}__Shipping-error")"></span>
                             </label>
-                            <label class="field" asp-for="Quotes[index].DeliveryDays">تحویل (روز)
-                                <input asp-for="Quotes[index].DeliveryDays" type="text" inputmode="numeric" aria-describedby="@($"Quotes_{index}__DeliveryDays-error")" required />
+                            <label class="field" asp-for="Quotes[index].DeliveryDays">تحویل (روز، اختیاری)
+                                <input asp-for="Quotes[index].DeliveryDays" type="text" inputmode="numeric" aria-describedby="@($"Quotes_{index}__DeliveryDays-error")" />
                                 <span asp-validation-for="Quotes[index].DeliveryDays" id="@($"Quotes_{index}__DeliveryDays-error")"></span>
                             </label>
                             <label class="field" asp-for="Quotes[index].DepositMode">نوع پیش‌پرداخت

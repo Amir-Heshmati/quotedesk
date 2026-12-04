@@ -26,7 +26,7 @@
     <div class="table-scroll" data-scroll-table tabindex="0" role="region" aria-label="جدول مقایسه، قابل پیمایش افقی">
         <table role="table" aria-label="جدول مقایسه پیشنهادها">
             <thead role="rowgroup">
-                <tr role="row"><th scope="col">تامین‌کننده</th><th scope="col">مبلغ پیشنهاد</th><th scope="col">هزینه حمل</th><th scope="col">هزینه نهایی</th><th scope="col">پیش‌پرداخت</th><th scope="col">زمان تحویل</th></tr>
+                <tr role="row"><th scope="col">تامین‌کننده</th><th scope="col">مبلغ پیشنهاد</th><th scope="col">هزینه حمل</th><th scope="col">پیش‌پرداخت</th><th scope="col">هزینه نهایی</th><th scope="col">زمان تحویل</th></tr>
             </thead>
             <tbody id="comparison-rows" role="rowgroup">
             @foreach (var quote in Model.Quotes.OrderBy(quote => quote.Total))
@@ -35,9 +35,11 @@
                     <th scope="row" role="rowheader">@quote.Supplier</th>
                     <td role="cell">@Money(quote.Price)</td>
                     <td role="cell">@Money(quote.Shipping)</td>
-                    <td role="cell" class="@(quote.Total == lowest ? "best" : null)">@Money(quote.Total)</td>
                     <td role="cell" class="@(quote.Deposit == smallestDeposit ? "best" : null)">@Money(quote.Deposit)</td>
-                    <td role="cell" class="@(quote.DeliveryDays == fastest ? "best" : null)">@PersianNumber.Digits(quote.DeliveryDays.ToString()) روز</td>
+                    <td role="cell" class="@(quote.Total == lowest ? "best" : null)">@Money(quote.Total)</td>
+                    <td role="cell" class="@(quote.DeliveryDays is not null && quote.DeliveryDays == fastest ? "best" : null)">
+                        @(quote.DeliveryDays is int days ? $"{PersianNumber.Digits(days.ToString())} روز" : "تعیین نشده")
+                    </td>
                 </tr>
             }
             </tbody>

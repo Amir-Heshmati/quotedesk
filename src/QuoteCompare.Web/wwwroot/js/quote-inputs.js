@@ -38,7 +38,7 @@ export function updateDeposit(offer, clearValue = false) {
     field.toggleAttribute('data-rial', !percent);
     offer.querySelector('[data-deposit-label]').textContent = percent ? 'درصد پیش‌پرداخت' : 'مبلغ پیش‌پرداخت';
     offer.querySelector('[data-percent-mark]').hidden = !percent;
-    if (clearValue) field.value = '';
+    if (clearValue) field.value = '۰';
 }
 
 export function wireQuoteInputs(rows) {
