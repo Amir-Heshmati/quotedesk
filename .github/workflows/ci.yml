@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: dotnet build -c Release --warnaserror
+      - run: dotnet test -c Release --no-build
+      - run: npm ci
+        working-directory: tests/browser
+      - run: npx playwright install --with-deps chromium
+        working-directory: tests/browser
+      - name: Run browser tests
+        env:
+          ConnectionStrings__Quotes: Data Source=${{ runner.temp }}/quotedesk-ci.db
+          ASPNETCORE_URLS: http://127.0.0.1:5284
+        run: |
+          dotnet run --project src/QuoteCompare.Web --no-build -c Release --no-launch-profile > "${RUNNER_TEMP}/quotedesk.log" 2>&1 &
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          server=$!
+          if ! curl --silent --fail --retry 20 --retry-connrefused --retry-delay 1 "$ASPNETCORE_URLS/" > /dev/null; then
+            cat "${RUNNER_TEMP}/quotedesk.log"
+            exit 1
+          fi
+          npm --prefix tests/browser test

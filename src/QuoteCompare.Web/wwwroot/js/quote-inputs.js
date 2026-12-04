@@ -1,6 +1,8 @@
 const digits = '۰۱۲۳۴۵۶۷۸۹';
 const arabic = '٠١٢٣٤٥٦٧٨٩';
 const separators = /[٬,]/g;
+const groupedRial = /^(?:[0-9]+|[0-9]{1,3}(?:[٬,][0-9]{3})+)$/;
+const amountError = 'مبلغ را به ریال و با رقم وارد کنید. جداکننده باید هر سه رقم باشد، مثل ۱٬۲۳۴.';
 
 function normalize(text) {
     return text.replace(/[۰-۹٠-٩]/g, character => {
@@ -18,6 +20,10 @@ export function formatRial(text) {
 export function allowsRial(text, limit) {
     const ungrouped = normalize(text).replace(separators, '');
     return /^[0-9]*$/.test(ungrouped) && ungrouped.length <= limit;
+}
+
+function validRialText(text) {
+    return groupedRial.test(normalize(text));
 }
 
 export function allowsPercent(text) {
@@ -72,15 +78,40 @@ export function wireQuoteInputs(rows) {
     const selector = 'input[data-rial], input[data-deposit-value]';
     const isRial = field => field.hasAttribute('data-rial');
     const lastValid = new WeakMap();
+    const rejectedAmounts = new Set();
     const allowed = (field, text) => isRial(field)
         ? allowsRial(text, Number(field.dataset.maxRialDigits))
         : allowsPercent(text);
+
+    function showAmountError(field) {
+        rejectedAmounts.add(field);
+        const message = field.closest('label').querySelector('[data-valmsg-for]');
+        message.textContent = amountError;
+        message.className = 'field-validation-error';
+        field.setAttribute('aria-invalid', 'true');
+    }
+
+    function clearAmountError(field) {
+        if (!rejectedAmounts.delete(field)) return;
+        const message = field.closest('label').querySelector('[data-valmsg-for]');
+        message.textContent = '';
+        message.className = 'field-validation-valid';
+        field.removeAttribute('aria-invalid');
+    }
+
+    rows.closest('form').addEventListener('submit', event => {
+        const invalid = [...rejectedAmounts].find(field => rows.contains(field));
+        if (!invalid) return;
+        event.preventDefault();
+        invalid.focus();
+    });
 
     rows.addEventListener('change', event => {
         if (!event.target.matches('[data-deposit-mode]')) return;
         const offer = event.target.closest('.quote-row');
         updateDeposit(offer, true);
         const field = offer.querySelector('[data-deposit-value]');
+        clearAmountError(field);
         lastValid.set(field, field.value);
     });
 
@@ -100,14 +131,17 @@ export function wireQuoteInputs(rows) {
         if (event.inputType === 'deleteContentBackward' && isRial(field) && start === end && field.value[start - 1] === '٬') {
             event.preventDefault();
             field.setRangeText('', start - 2, start, 'end');
-            formatField(field);
-            lastValid.set(field, field.value);
+            clean(field);
             return;
         }
         if (event.data != null) {
             const replaceDefault = isDefaultZero(field);
             const candidate = replaceDefault ? event.data : field.value.slice(0, start) + event.data + field.value.slice(end);
-            if (!allowed(field, candidate)) {
+            if (isRial(field) && !validRialText(event.data)) {
+                if (!event.cancelable) return;
+                event.preventDefault();
+                showAmountError(field);
+            } else if (!allowed(field, candidate)) {
                 event.preventDefault();
             } else if (replaceDefault && event.cancelable) {
                 event.preventDefault();
@@ -125,6 +159,10 @@ export function wireQuoteInputs(rows) {
         const start = replaceDefault ? 0 : field.selectionStart;
         const end = replaceDefault ? field.value.length : field.selectionEnd;
         event.preventDefault();
+        if (isRial(field) && !validRialText(text)) {
+            showAmountError(field);
+            return;
+        }
         if (!allowed(field, field.value.slice(0, start) + text + field.value.slice(end))) return;
         field.setRangeText(text, start, end, 'end');
         clean(field);
@@ -136,6 +174,7 @@ export function wireQuoteInputs(rows) {
             field.value = lastValid.get(field) ?? '';
             return;
         }
+        clearAmountError(field);
         field.removeAttribute('data-default-zero');
         if (isRial(field)) {
             formatField(field);
@@ -149,6 +188,13 @@ export function wireQuoteInputs(rows) {
     function finishInput(event) {
         const field = event.target;
         if (!field.matches(selector) || event.isComposing) return;
+
+        if (isRial(field) && ((event.data && !validRialText(event.data))
+            || (event.inputType === 'insertFromDrop' && !event.data && !validRialText(field.value)))) {
+            field.value = lastValid.get(field) ?? '';
+            showAmountError(field);
+            return;
+        }
 
         // Some keyboards apply the edit before it can be intercepted in beforeinput.
         if (field.dataset.defaultZero === 'true' && event.data && allowed(field, event.data)) {
@@ -164,7 +210,7 @@ export function wireQuoteInputs(rows) {
     rows.querySelectorAll('.quote-row').forEach(offer => {
         updateDeposit(offer);
         offer.querySelectorAll('input[data-rial]').forEach(field => {
-            if (allowed(field, field.value)) field.value = formatRial(field.value);
+            if (validRialText(field.value) && allowed(field, field.value)) field.value = formatRial(field.value);
         });
     });
 }
