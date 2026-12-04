@@ -15,6 +15,11 @@ export function formatRial(text) {
         .replace(/[0-9]/g, digit => digits[Number(digit)]);
 }
 
+export function allowsRial(text, limit) {
+    const ungrouped = normalize(text).replace(separators, '');
+    return /^[0-9]*$/.test(ungrouped) && ungrouped.length <= limit;
+}
+
 function formatField(field) {
     const position = field.selectionStart;
     const before = normalize(field.value.slice(0, position)).replace(/[^0-9]/g, '').length;
@@ -44,12 +49,22 @@ export function updateDeposit(offer, clearValue = false) {
 export function wireQuoteInputs(rows) {
     const selector = 'input[data-rial], input[data-deposit-value]';
     const isRial = field => field.hasAttribute('data-rial');
+    const lastValid = new WeakMap();
     const allowed = (field, text) => isRial(field)
-        ? /^[0-9]*$/.test(normalize(text).replace(separators, ''))
+        ? allowsRial(text, Number(field.dataset.maxRialDigits))
         : /^[0-9]*\.?[0-9]*$/.test(normalize(text));
 
     rows.addEventListener('change', event => {
-        if (event.target.matches('[data-deposit-mode]')) updateDeposit(event.target.closest('.quote-row'), true);
+        if (!event.target.matches('[data-deposit-mode]')) return;
+        const offer = event.target.closest('.quote-row');
+        updateDeposit(offer, true);
+        const field = offer.querySelector('[data-deposit-value]');
+        lastValid.set(field, field.value);
+    });
+
+    rows.addEventListener('focusin', event => {
+        const field = event.target;
+        if (field.matches(selector) && allowed(field, field.value)) lastValid.set(field, field.value);
     });
 
     rows.addEventListener('beforeinput', event => {
@@ -57,10 +72,12 @@ export function wireQuoteInputs(rows) {
         if (!field.matches(selector) || event.isComposing) return;
         const start = field.selectionStart;
         const end = field.selectionEnd;
+        if (allowed(field, field.value)) lastValid.set(field, field.value);
         if (event.inputType === 'deleteContentBackward' && isRial(field) && start === end && field.value[start - 1] === '٬') {
             event.preventDefault();
             field.setRangeText('', start - 2, start, 'end');
             formatField(field);
+            lastValid.set(field, field.value);
             return;
         }
         if (event.data != null && !allowed(field, field.value.slice(0, start) + event.data + field.value.slice(end))) {
@@ -78,22 +95,28 @@ export function wireQuoteInputs(rows) {
         if (!allowed(field, field.value.slice(0, start) + text + field.value.slice(end))) return;
         field.setRangeText(text, start, end, 'end');
         if (isRial(field)) formatField(field);
+        lastValid.set(field, field.value);
     });
 
     function clean(field) {
         if (!field.matches(selector)) return;
         if (isRial(field)) {
+            if (!allowed(field, field.value)) {
+                field.value = lastValid.get(field) ?? '';
+                return;
+            }
             formatField(field);
         } else if (!allowed(field, field.value)) {
             const [whole, ...fraction] = normalize(field.value).replace(/[^0-9.]/g, '').split('.');
             field.value = fraction.length ? whole + '.' + fraction.join('') : whole;
         }
+        lastValid.set(field, field.value);
     }
     rows.addEventListener('input', event => { if (!event.isComposing) clean(event.target); });
     rows.addEventListener('compositionend', event => clean(event.target));
 
     rows.querySelectorAll('.quote-row').forEach(offer => {
         updateDeposit(offer);
-        offer.querySelectorAll('input[data-rial]').forEach(field => { field.value = formatRial(field.value); });
+        offer.querySelectorAll('input[data-rial]').forEach(field => { if (allowed(field, field.value)) clean(field); });
     });
 }

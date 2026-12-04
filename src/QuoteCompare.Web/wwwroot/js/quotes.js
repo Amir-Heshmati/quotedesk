@@ -69,8 +69,16 @@ const comparison = document.querySelector('#comparison-rows');
 if (sort && comparison) {
     sort.addEventListener('change', () => {
         const key = sort.value;
-        const value = row => row.dataset[key] === '' || row.dataset[key] == null ? Infinity : Number(row.dataset[key]);
-        const sorted = [...comparison.rows].sort((a, b) => value(a) - value(b));
+        const value = row => {
+            const raw = row.dataset[key];
+            if (key === 'days') return raw ? Number(raw) : Infinity;
+            // Money is stored in whole rial and can exceed JavaScript's safe integer range.
+            return BigInt(raw.split('.')[0]);
+        };
+        const sorted = [...comparison.rows].sort((a, b) => {
+            const left = value(a), right = value(b);
+            return left < right ? -1 : left > right ? 1 : 0;
+        });
         comparison.append(...sorted);
     });
 }

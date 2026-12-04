@@ -23,18 +23,22 @@ public sealed class ComparisonForm
 
 public sealed class QuoteForm : IValidatableObject
 {
+    public const int RialDigits = 18;
+    public const int DepositRialDigits = 19;
+    private const string MaximumRialAmount = "999999999999999999";
     [Required(ErrorMessage = "نام تامین‌کننده را وارد کنید.")]
     [StringLength(80, ErrorMessage = "نام تامین‌کننده حداکثر ۸۰ نویسه است.")]
     public string Supplier { get; set; } = "";
 
     [ModelBinder(BinderType = typeof(PersianNumberBinder))]
     [Required(ErrorMessage = "مبلغ پیشنهاد را وارد کنید.")]
-    [Range(typeof(long), "1", "10000000000000", ErrorMessage = "مبلغ پیشنهاد باید بین ۱ تا ده تریلیون ریال باشد.")]
+    [NonZeroQuotePrice(ErrorMessage = "مبلغ پیشنهادی نمی‌تواند صفر باشد.")]
+    [Range(typeof(long), "0", MaximumRialAmount, ErrorMessage = "مبلغ پیشنهادی حداکثر ۱۸ رقم است.")]
     public long? Price { get; set; } = 0;
 
     [ModelBinder(BinderType = typeof(PersianNumberBinder))]
     [Required(ErrorMessage = "هزینه حمل را وارد کنید.")]
-    [Range(typeof(long), "0", "10000000000000", ErrorMessage = "هزینه حمل باید بین صفر تا ده تریلیون ریال باشد.")]
+    [Range(typeof(long), "0", MaximumRialAmount, ErrorMessage = "هزینه حمل حداکثر ۱۸ رقم است.")]
     public long? Shipping { get; set; } = 0;
 
     [ModelBinder(BinderType = typeof(PersianNumberBinder))]
@@ -67,4 +71,9 @@ public sealed class QuoteForm : IValidatableObject
     public Quote ToQuote() => new(Supplier.Trim(), Price!.Value, Shipping!.Value, DeliveryDays,
         DepositMode == "percent" ? DepositValue!.Value : 0,
         DepositMode == "amount" ? DepositValue!.Value : null);
+}
+
+internal sealed class NonZeroQuotePriceAttribute : ValidationAttribute
+{
+    public override bool IsValid(object? value) => value is not long amount || amount != 0;
 }

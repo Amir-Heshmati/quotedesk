@@ -29,11 +29,11 @@
                                 <span asp-validation-for="Quotes[index].Supplier" id="@($"Quotes_{index}__Supplier-error")"></span>
                             </label>
                             <label class="field" asp-for="Quotes[index].Price">مبلغ پیش‌فاکتور (ریال)
-                                <input asp-for="Quotes[index].Price" type="text" inputmode="numeric" data-rial aria-describedby="@($"Quotes_{index}__Price-error")" required />
+                                <input asp-for="Quotes[index].Price" type="text" inputmode="numeric" data-rial data-max-rial-digits="@QuoteForm.RialDigits" aria-describedby="@($"Quotes_{index}__Price-error")" required />
                                 <span asp-validation-for="Quotes[index].Price" id="@($"Quotes_{index}__Price-error")"></span>
                             </label>
                             <label class="field" asp-for="Quotes[index].Shipping">هزینه حمل (ریال)
-                                <input asp-for="Quotes[index].Shipping" type="text" inputmode="numeric" data-rial aria-describedby="@($"Quotes_{index}__Shipping-error")" required />
+                                <input asp-for="Quotes[index].Shipping" type="text" inputmode="numeric" data-rial data-max-rial-digits="@QuoteForm.RialDigits" aria-describedby="@($"Quotes_{index}__Shipping-error")" required />
                                 <span asp-validation-for="Quotes[index].Shipping" id="@($"Quotes_{index}__Shipping-error")"></span>
                             </label>
                             <label class="field" asp-for="Quotes[index].DeliveryDays">تحویل (روز، اختیاری)
@@ -51,6 +51,7 @@
                                 <span data-deposit-label>@(Model.Quotes[index].DepositMode == "amount" ? "مبلغ پیش‌پرداخت" : "درصد پیش‌پرداخت")</span>
                                 <span class="deposit-entry">
                                     <input asp-for="Quotes[index].DepositValue" data-deposit-value type="text"
+                                           data-max-rial-digits="@QuoteForm.DepositRialDigits"
                                            inputmode="@(Model.Quotes[index].DepositMode == "amount" ? "numeric" : "decimal")"
                                            aria-describedby="@($"Quotes_{index}__DepositValue-error")" required />
                                     <span data-percent-mark hidden="@(Model.Quotes[index].DepositMode == "amount")" aria-hidden="true">٪</span>
