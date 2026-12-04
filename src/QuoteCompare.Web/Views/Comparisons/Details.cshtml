@@ -23,7 +23,7 @@
             </select>
         </label>
     </div>
-    <div class="table-scroll">
+    <div class="table-scroll" data-scroll-table tabindex="0" role="region" aria-label="جدول مقایسه، قابل پیمایش افقی">
         <table role="table" aria-label="جدول مقایسه پیشنهادها">
             <thead role="rowgroup">
                 <tr role="row"><th scope="col">تامین‌کننده</th><th scope="col">مبلغ پیشنهاد</th><th scope="col">هزینه حمل</th><th scope="col">هزینه نهایی</th><th scope="col">پیش‌پرداخت</th><th scope="col">زمان تحویل</th></tr>
@@ -33,11 +33,11 @@
             {
                 <tr role="row" data-total="@quote.Total.ToString(CultureInfo.InvariantCulture)" data-deposit="@quote.Deposit.ToString(CultureInfo.InvariantCulture)" data-days="@quote.DeliveryDays">
                     <th scope="row" role="rowheader">@quote.Supplier</th>
-                    <td role="cell" data-label="مبلغ پیشنهاد">@Money(quote.Price)</td>
-                    <td role="cell" data-label="هزینه حمل">@Money(quote.Shipping)</td>
-                    <td role="cell" data-label="هزینه نهایی" class="@(quote.Total == lowest ? "best" : null)">@Money(quote.Total)</td>
-                    <td role="cell" data-label="پیش‌پرداخت" class="@(quote.Deposit == smallestDeposit ? "best" : null)">@Money(quote.Deposit)</td>
-                    <td role="cell" data-label="زمان تحویل" class="@(quote.DeliveryDays == fastest ? "best" : null)">@PersianNumber.Digits(quote.DeliveryDays.ToString()) روز</td>
+                    <td role="cell">@Money(quote.Price)</td>
+                    <td role="cell">@Money(quote.Shipping)</td>
+                    <td role="cell" class="@(quote.Total == lowest ? "best" : null)">@Money(quote.Total)</td>
+                    <td role="cell" class="@(quote.Deposit == smallestDeposit ? "best" : null)">@Money(quote.Deposit)</td>
+                    <td role="cell" class="@(quote.DeliveryDays == fastest ? "best" : null)">@PersianNumber.Digits(quote.DeliveryDays.ToString()) روز</td>
                 </tr>
             }
             </tbody>
@@ -45,4 +45,4 @@
     </div>
     <div class="actions"><a class="button primary" asp-action="Index">مقایسه تازه</a></div>
 </section>
-@section Scripts { <script src="~/js/quotes.js" asp-append-version="true" defer></script> }
+@section Scripts { <script src="~/js/quotes.js" asp-append-version="true" type="module"></script> }

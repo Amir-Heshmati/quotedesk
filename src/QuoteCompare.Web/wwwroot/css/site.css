@@ -54,7 +54,11 @@ input[aria-invalid="true"], .input-validation-error { border-color: var(--error)
 .button:disabled { opacity: .48; cursor: default; }
 .remove { padding: .4rem 0; margin-block-start: .4rem; border: 0; color: var(--muted); background: none; text-decoration: underline; font-size: .82rem; }
 .validation-summary-errors, .field-validation-error { color: var(--error); }
-.validation-summary-valid { display: none; }
+.field-validation-error { font-size: .78rem; font-weight: 500; }
+.validation-summary-valid, .field-validation-valid { display: none; }
+.deposit-entry { position: relative; }
+.deposit-entry [data-percent-mark] { position: absolute; inset-inline-end: .6rem; inset-block-start: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.deposit-entry input[inputmode="decimal"] { padding-inline-end: 1.65rem; }
 .recent { list-style: none; padding: 0; margin: 0; }
 .recent li { display: flex; justify-content: space-between; align-items: start; gap: .7rem; border-block-start: 1px solid var(--line); padding-block: .7rem; overflow-wrap: anywhere; }
 .recent li a { text-decoration-thickness: 1px; text-underline-offset: .2em; }
@@ -63,8 +67,10 @@ input[aria-invalid="true"], .input-validation-error { border-color: var(--error)
 .delete-link { padding: .35rem; border: 0; color: var(--error); background: transparent; text-decoration: underline; font-size: .82rem; }
 .notice { padding-block-end: .65rem; color: var(--muted); font-size: .84rem; }
 .pagination { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; border-block-start: 1px solid var(--line); padding-block-start: .6rem; font-size: .84rem; }
-.table-scroll { overflow: auto; }
-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.table-scroll { overflow-x: auto; }
+.table-scroll.can-drag { cursor: grab; }
+.table-scroll.is-dragging { cursor: grabbing; user-select: none; }
+table { width: 100%; min-width: 650px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { padding: .85rem .65rem; text-align: start; border-block-end: 1px solid var(--line); }
 thead { background: var(--navy); color: white; font-size: .85rem; }
 .best { background: var(--wash); color: #173c9d; font-weight: 800; }
@@ -79,14 +85,6 @@ thead { background: var(--navy); color: white; font-size: .85rem; }
 }
 @media (max-width: 640px) {
     .quote-fields { grid-template-columns: minmax(0, 1fr); }
-    table, tbody { display: block; }
-    thead { position: absolute; inline-size: 1px; block-size: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
-    tbody { display: grid; gap: .75rem; }
-    tbody tr { display: grid; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
-    tbody th { display: block; background: var(--navy); color: white; }
-    tbody td { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; padding: .58rem .7rem; overflow-wrap: anywhere; }
-    tbody td::before { content: attr(data-label); color: var(--muted); font-weight: 550; }
-    tbody td:last-child { border-block-end: 0; }
 }
 @media (max-width: 350px) {
     .shell { width: calc(100% - 1rem); }

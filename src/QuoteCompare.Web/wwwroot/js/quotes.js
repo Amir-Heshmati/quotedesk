@@ -1,3 +1,6 @@
+import { updateDeposit, wireQuoteInputs } from './quote-inputs.js';
+import { wireTableScroll } from './table-scroll.js';
+
 const rows = document.querySelector('#quote-rows');
 const add = document.querySelector('#add-offer');
 if (rows && add && rows.firstElementChild) {
@@ -10,7 +13,12 @@ if (rows && add && rows.firstElementChild) {
                 const field = input.name.split('.').at(-1);
                 input.name = 'Quotes[' + index + '].' + field;
                 input.id = 'Quotes_' + index + '__' + field;
-                input.closest('label').htmlFor = input.id;
+                const label = input.closest('label');
+                label.htmlFor = input.id;
+                const error = label.querySelector('[data-valmsg-for]');
+                error.setAttribute('data-valmsg-for', input.name);
+                error.id = input.id + '-error';
+                input.setAttribute('aria-describedby', error.id);
             });
             offer.querySelector('[data-remove-offer]').hidden = offers.length <= 2;
         });
@@ -27,6 +35,11 @@ if (rows && add && rows.firstElementChild) {
             input.removeAttribute('aria-invalid');
         });
         offer.querySelector('select').value = 'percent';
+        offer.querySelectorAll('[data-valmsg-for]').forEach(error => {
+            error.textContent = '';
+            error.className = 'field-validation-valid';
+        });
+        updateDeposit(offer);
         rows.append(offer);
         renumber();
         offer.querySelector('input').focus();
@@ -40,7 +53,10 @@ if (rows && add && rows.firstElementChild) {
         add.focus();
     });
     renumber();
+    wireQuoteInputs(rows);
 }
+const scrollTable = document.querySelector('[data-scroll-table]');
+if (scrollTable) wireTableScroll(scrollTable);
 
 document.querySelectorAll('[data-delete-comparison]').forEach(form => {
     form.addEventListener('submit', event => {

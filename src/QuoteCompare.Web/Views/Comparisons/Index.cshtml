@@ -12,10 +12,12 @@
     <section class="panel">
         <h2>ثبت مقایسه</h2>
         <form asp-action="Create" method="post" novalidate>
-            <div asp-validation-summary="All" role="alert"></div>
+            <div asp-validation-summary="ModelOnly" role="alert"></div>
             <label class="field" asp-for="Title">عنوان خرید
-                <input asp-for="Title" required maxlength="100" placeholder="مثلا خرید تجهیزات ایمنی کارگاه" />
+                <input asp-for="Title" required maxlength="100" aria-describedby="Title-error" placeholder="مثلا خرید تجهیزات ایمنی کارگاه" />
+                <span asp-validation-for="Title" id="Title-error"></span>
             </label>
+            <span asp-validation-for="Quotes"></span>
             <div id="quote-rows">
                 @for (int index = 0; index < Model.Quotes.Count; index++)
                 {
@@ -23,25 +25,37 @@
                         <legend data-row-title>پیشنهاد @(PersianNumber.Digits((index + 1).ToString()))</legend>
                         <div class="quote-fields">
                             <label class="field supplier-field" asp-for="Quotes[index].Supplier">نام تامین‌کننده
-                                <input asp-for="Quotes[index].Supplier" required maxlength="80" />
+                                <input asp-for="Quotes[index].Supplier" required maxlength="80" aria-describedby="@($"Quotes_{index}__Supplier-error")" />
+                                <span asp-validation-for="Quotes[index].Supplier" id="@($"Quotes_{index}__Supplier-error")"></span>
                             </label>
                             <label class="field" asp-for="Quotes[index].Price">مبلغ پیش‌فاکتور (ریال)
-                                <input asp-for="Quotes[index].Price" type="text" inputmode="numeric" required />
+                                <input asp-for="Quotes[index].Price" type="text" inputmode="numeric" data-rial aria-describedby="@($"Quotes_{index}__Price-error")" required />
+                                <span asp-validation-for="Quotes[index].Price" id="@($"Quotes_{index}__Price-error")"></span>
                             </label>
                             <label class="field" asp-for="Quotes[index].Shipping">هزینه حمل (ریال)
-                                <input asp-for="Quotes[index].Shipping" type="text" inputmode="numeric" required />
+                                <input asp-for="Quotes[index].Shipping" type="text" inputmode="numeric" data-rial aria-describedby="@($"Quotes_{index}__Shipping-error")" required />
+                                <span asp-validation-for="Quotes[index].Shipping" id="@($"Quotes_{index}__Shipping-error")"></span>
                             </label>
                             <label class="field" asp-for="Quotes[index].DeliveryDays">تحویل (روز)
-                                <input asp-for="Quotes[index].DeliveryDays" type="text" inputmode="numeric" required />
+                                <input asp-for="Quotes[index].DeliveryDays" type="text" inputmode="numeric" aria-describedby="@($"Quotes_{index}__DeliveryDays-error")" required />
+                                <span asp-validation-for="Quotes[index].DeliveryDays" id="@($"Quotes_{index}__DeliveryDays-error")"></span>
                             </label>
                             <label class="field" asp-for="Quotes[index].DepositMode">نوع پیش‌پرداخت
-                                <select asp-for="Quotes[index].DepositMode">
+                                <select asp-for="Quotes[index].DepositMode" data-deposit-mode aria-describedby="@($"Quotes_{index}__DepositMode-error")">
                                     <option value="percent">درصدی</option>
                                     <option value="amount">مبلغ به ریال</option>
                                 </select>
+                                <span asp-validation-for="Quotes[index].DepositMode" id="@($"Quotes_{index}__DepositMode-error")"></span>
                             </label>
-                            <label class="field" asp-for="Quotes[index].DepositValue">مقدار پیش‌پرداخت
-                                <input asp-for="Quotes[index].DepositValue" type="text" inputmode="decimal" required />
+                            <label class="field" asp-for="Quotes[index].DepositValue">
+                                <span data-deposit-label>@(Model.Quotes[index].DepositMode == "amount" ? "مبلغ پیش‌پرداخت" : "درصد پیش‌پرداخت")</span>
+                                <span class="deposit-entry">
+                                    <input asp-for="Quotes[index].DepositValue" data-deposit-value type="text"
+                                           inputmode="@(Model.Quotes[index].DepositMode == "amount" ? "numeric" : "decimal")"
+                                           aria-describedby="@($"Quotes_{index}__DepositValue-error")" required />
+                                    <span data-percent-mark hidden="@(Model.Quotes[index].DepositMode == "amount")" aria-hidden="true">٪</span>
+                                </span>
+                                <span asp-validation-for="Quotes[index].DepositValue" id="@($"Quotes_{index}__DepositValue-error")"></span>
                             </label>
                         </div>
                         <button class="remove" type="button" data-remove-offer hidden>حذف پیشنهاد</button>
@@ -94,4 +108,4 @@
         }
     </aside>
 </div>
-@section Scripts { <script src="~/js/quotes.js" asp-append-version="true" defer></script> }
+@section Scripts { <script src="~/js/quotes.js" asp-append-version="true" type="module"></script> }
