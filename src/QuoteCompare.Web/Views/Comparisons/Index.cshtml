@@ -31,10 +31,10 @@
                             <label class="field" asp-for="Quotes[index].Shipping">هزینه حمل (ریال)
                                 <input asp-for="Quotes[index].Shipping" type="text" inputmode="numeric" required />
                             </label>
-                            <label class="field" asp-for="Quotes[index].DeliveryDays">تحویل (روز)
-                                <input asp-for="Quotes[index].DeliveryDays" type="text" inputmode="numeric" required />
-                            </label>
-                            <div class="deposit-fields">
+                            <div class="delivery-deposit-fields">
+                                <label class="field" asp-for="Quotes[index].DeliveryDays">تحویل (روز)
+                                    <input asp-for="Quotes[index].DeliveryDays" type="text" inputmode="numeric" required />
+                                </label>
                                 <label class="field" asp-for="Quotes[index].DepositMode">نوع پیش‌پرداخت
                                     <select asp-for="Quotes[index].DepositMode">
                                         <option value="percent">درصدی</option>
