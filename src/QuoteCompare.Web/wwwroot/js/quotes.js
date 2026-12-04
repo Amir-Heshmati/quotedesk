@@ -1,0 +1,52 @@
+const rows = document.querySelector('#quote-rows');
+const add = document.querySelector('#add-offer');
+if (rows && add && rows.firstElementChild) {
+    const offerTemplate = rows.firstElementChild.cloneNode(true);
+    function renumber() {
+        const offers = [...rows.children];
+        offers.forEach((offer, index) => {
+            offer.querySelector('[data-row-title]').textContent = 'پیشنهاد ' + new Intl.NumberFormat('fa-IR').format(index + 1);
+            offer.querySelectorAll('input').forEach(input => {
+                const field = input.name.split('.').at(-1);
+                input.name = 'Quotes[' + index + '].' + field;
+                input.id = 'Quotes_' + index + '__' + field;
+                input.closest('label').htmlFor = input.id;
+            });
+            offer.querySelector('[data-remove-offer]').hidden = offers.length <= 2;
+        });
+        add.disabled = offers.length >= 10;
+    }
+
+    add.hidden = false;
+    add.addEventListener('click', () => {
+        if (rows.children.length >= 10) return;
+        const offer = offerTemplate.cloneNode(true);
+        offer.querySelectorAll('input').forEach(input => {
+            input.value = input.name.endsWith('.Shipping') ? '0' : '';
+            input.classList.remove('input-validation-error');
+            input.removeAttribute('aria-invalid');
+        });
+        rows.append(offer);
+        renumber();
+        offer.querySelector('input').focus();
+    });
+
+    rows.addEventListener('click', event => {
+        const remove = event.target.closest('[data-remove-offer]');
+        if (!remove || rows.children.length <= 2) return;
+        remove.closest('.quote-row').remove();
+        renumber();
+        add.focus();
+    });
+    renumber();
+}
+
+const sort = document.querySelector('#compare-sort');
+const comparison = document.querySelector('#comparison-rows');
+if (sort && comparison) {
+    sort.addEventListener('change', () => {
+        const key = sort.value;
+        const sorted = [...comparison.rows].sort((a, b) => Number(a.dataset[key]) - Number(b.dataset[key]));
+        comparison.append(...sorted);
+    });
+}

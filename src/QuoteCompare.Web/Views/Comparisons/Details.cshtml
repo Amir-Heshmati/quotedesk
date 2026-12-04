@@ -1,0 +1,49 @@
+@using System.Globalization
+@using QuoteCompare.Core
+@model Comparison
+@{
+    ViewData["Title"] = Model.Title;
+    var lowest = Model.Quotes.Min(quote => quote.Total);
+    var fastest = Model.Quotes.Min(quote => quote.DeliveryDays);
+    var smallestDeposit = Model.Quotes.Min(quote => quote.Deposit);
+    string Money(decimal amount) => PersianNumber.Digits(amount.ToString("#,##0.################", CultureInfo.InvariantCulture));
+}
+<section class="intro">
+    <h1>@Model.Title</h1>
+    <p>@PersianNumber.Digits(Model.Quotes.Count.ToString()) پیشنهاد بر اساس هزینه نهایی، پیش‌پرداخت و زمان تحویل.</p>
+</section>
+<section class="panel comparison-panel">
+    <div class="compare-toolbar">
+        <h2>جدول مقایسه</h2>
+        <label class="field" for="compare-sort">مرتب‌سازی بر اساس
+            <select id="compare-sort">
+                <option value="total">هزینه نهایی</option>
+                <option value="deposit">پیش‌پرداخت</option>
+                <option value="days">زمان تحویل</option>
+            </select>
+        </label>
+    </div>
+    <div class="table-scroll">
+        <table role="table" aria-label="جدول مقایسه پیشنهادها">
+            <thead role="rowgroup">
+                <tr role="row"><th scope="col">تامین‌کننده</th><th scope="col">مبلغ پیشنهاد</th><th scope="col">هزینه حمل</th><th scope="col">هزینه نهایی</th><th scope="col">پیش‌پرداخت</th><th scope="col">زمان تحویل</th></tr>
+            </thead>
+            <tbody id="comparison-rows" role="rowgroup">
+            @foreach (var quote in Model.Quotes.OrderBy(quote => quote.Total))
+            {
+                <tr role="row" data-total="@quote.Total.ToString(CultureInfo.InvariantCulture)" data-deposit="@quote.Deposit.ToString(CultureInfo.InvariantCulture)" data-days="@quote.DeliveryDays">
+                    <th scope="row" role="rowheader">@quote.Supplier</th>
+                    <td role="cell" data-label="مبلغ پیشنهاد">@Money(quote.Price)</td>
+                    <td role="cell" data-label="هزینه حمل">@Money(quote.Shipping)</td>
+                    <td role="cell" data-label="هزینه نهایی" class="@(quote.Total == lowest ? "best" : null)">@Money(quote.Total)</td>
+                    <td role="cell" data-label="پیش‌پرداخت" class="@(quote.Deposit == smallestDeposit ? "best" : null)">@Money(quote.Deposit)</td>
+                    <td role="cell" data-label="زمان تحویل" class="@(quote.DeliveryDays == fastest ? "best" : null)">@PersianNumber.Digits(quote.DeliveryDays.ToString()) روز</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <p class="notes">خانه آبی کمترین مقدار هر معیار را نشان می‌دهد. مبلغ‌ها به تومان‌اند. پیش‌پرداخت از هزینه نهایی محاسبه و به نزدیک‌ترین تومان گرد می‌شود.</p>
+    <div class="actions"><a class="button primary" asp-action="Index">مقایسه تازه</a></div>
+</section>
+@section Scripts { <script src="~/js/quotes.js" asp-append-version="true" defer></script> }

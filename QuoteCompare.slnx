@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/QuoteCompare.Core/QuoteCompare.Core.csproj" />
+    <Project Path="src/QuoteCompare.Data/QuoteCompare.Data.csproj" />
+    <Project Path="src/QuoteCompare.Web/QuoteCompare.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/QuoteCompare.Tests/QuoteCompare.Tests.csproj" />
+  </Folder>
+</Solution>

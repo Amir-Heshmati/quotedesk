@@ -1,0 +1,67 @@
+@using QuoteCompare.Core
+@model QuoteCompare.Web.Models.ComparisonForm
+@{
+    ViewData["Title"] = "مقایسه پیش‌فاکتورها";
+    var recent = (IReadOnlyList<ComparisonSummary>)ViewData["Recent"]!;
+}
+<section class="intro">
+    <h1>مقایسه پیش‌فاکتورها</h1>
+    <p>پیشنهادهای یک خرید را از نظر هزینه نهایی، پیش‌پرداخت و زمان تحویل کنار هم ببینید.</p>
+</section>
+<div class="workspace">
+    <section class="panel">
+        <h2>ثبت مقایسه</h2>
+        <form asp-action="Create" method="post" novalidate>
+            <div asp-validation-summary="All" role="alert"></div>
+            <label class="field" asp-for="Title">عنوان خرید
+                <input asp-for="Title" required maxlength="100" placeholder="مثلا خرید تجهیزات ایمنی کارگاه" />
+            </label>
+            <div id="quote-rows">
+                @for (int index = 0; index < Model.Quotes.Count; index++)
+                {
+                    <fieldset class="quote-row">
+                        <legend data-row-title>پیشنهاد @(PersianNumber.Digits((index + 1).ToString()))</legend>
+                        <div class="quote-fields">
+                            <label class="field supplier-field" asp-for="Quotes[index].Supplier">نام تامین‌کننده
+                                <input asp-for="Quotes[index].Supplier" required maxlength="80" />
+                            </label>
+                            <label class="field" asp-for="Quotes[index].Price">مبلغ پیش‌فاکتور
+                                <input asp-for="Quotes[index].Price" type="text" inputmode="numeric" required />
+                            </label>
+                            <label class="field" asp-for="Quotes[index].Shipping">هزینه حمل
+                                <input asp-for="Quotes[index].Shipping" type="text" inputmode="numeric" required />
+                            </label>
+                            <label class="field" asp-for="Quotes[index].DeliveryDays">تحویل (روز)
+                                <input asp-for="Quotes[index].DeliveryDays" type="text" inputmode="numeric" required />
+                            </label>
+                            <label class="field" asp-for="Quotes[index].DepositPercent">پیش‌پرداخت (درصد)
+                                <input asp-for="Quotes[index].DepositPercent" type="text" inputmode="decimal" required />
+                            </label>
+                        </div>
+                        <button class="remove" type="button" data-remove-offer hidden>حذف پیشنهاد</button>
+                    </fieldset>
+                }
+            </div>
+            <div class="actions">
+                <button class="button primary" type="submit">ذخیره و مقایسه</button>
+                <button class="button" type="button" id="add-offer" hidden>افزودن پیشنهاد</button>
+            </div>
+        </form>
+    </section>
+    <aside class="panel">
+        <h2>راهنمای مقایسه</h2>
+        <p class="muted">مبلغ‌ها به تومان‌اند. پیشنهادهای مربوط به یک خرید و مقدار یکسان را وارد کنید.</p>
+        <div class="actions"><a class="button" asp-action="Index" asp-route-sample="true">بارگذاری نمونه</a></div>
+        @if (recent.Count > 0)
+        {
+            <h2 class="recent-title">مقایسه‌های اخیر</h2>
+            <ul class="recent">
+                @foreach (var item in recent)
+                {
+                    <li><a asp-action="Details" asp-route-id="@item.Id">@item.Title</a><small>@PersianNumber.Digits(item.QuoteCount.ToString()) پیشنهاد</small></li>
+                }
+            </ul>
+        }
+    </aside>
+</div>
+@section Scripts { <script src="~/js/quotes.js" asp-append-version="true" defer></script> }

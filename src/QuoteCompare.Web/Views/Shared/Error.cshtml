@@ -1,0 +1,15 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "خطای برنامه";
+}
+
+<section class="intro"><h1>خطا در اجرای درخواست</h1>
+    <p>درخواست پردازش نشد. دوباره تلاش کنید.</p>
+</section>
+
+@if (Model.ShowRequestId)
+{
+    <p>
+        <strong>شناسه درخواست</strong> <code dir="ltr">@Model.RequestId</code>
+    </p>
+}

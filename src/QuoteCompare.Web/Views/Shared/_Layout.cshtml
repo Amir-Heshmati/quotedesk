@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · پیش‌سنج</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="masthead">
+        <div class="shell masthead-inner">
+            <a asp-controller="Comparisons" asp-action="Index" class="brand">
+                <span class="brand-mark" aria-hidden="true">≋</span> پیش‌سنج
+            </a>
+            <nav aria-label="ناوبری اصلی"><a asp-controller="Comparisons" asp-action="Index">میز کار</a></nav>
+        </div>
+    </header>
+    <main class="shell">@RenderBody()</main>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
