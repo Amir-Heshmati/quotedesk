@@ -20,6 +20,23 @@ export function allowsRial(text, limit) {
     return /^[0-9]*$/.test(ungrouped) && ungrouped.length <= limit;
 }
 
+export function allowsPercent(text) {
+    const value = normalize(text);
+    if (!/^[0-9]*\.?[0-9]*$/.test(value)) return false;
+    const [whole, fraction = ''] = value.split('.');
+    const integral = whole.replace(/^0+/, '');
+    if (integral.length > 3 || Number(integral) > 100) return false;
+    return integral !== '100' || !/[1-9]/.test(fraction);
+}
+
+export function formatPercent(text) {
+    return normalize(text).replace(/[0-9]/g, digit => digits[Number(digit)]).replace('.', '٫');
+}
+
+function isDefaultZero(field) {
+    return field.dataset.defaultZero === 'true' && normalize(field.value) === '0';
+}
+
 function formatField(field) {
     const position = field.selectionStart;
     const before = normalize(field.value.slice(0, position)).replace(/[^0-9]/g, '').length;
@@ -43,7 +60,12 @@ export function updateDeposit(offer, clearValue = false) {
     field.toggleAttribute('data-rial', !percent);
     offer.querySelector('[data-deposit-label]').textContent = percent ? 'درصد پیش‌پرداخت' : 'مبلغ پیش‌پرداخت';
     offer.querySelector('[data-percent-mark]').hidden = !percent;
-    if (clearValue) field.value = '۰';
+    if (clearValue) {
+        field.value = '۰';
+        field.dataset.defaultZero = 'true';
+    } else if (percent && allowsPercent(field.value)) {
+        field.value = formatPercent(field.value);
+    }
 }
 
 export function wireQuoteInputs(rows) {
@@ -52,7 +74,7 @@ export function wireQuoteInputs(rows) {
     const lastValid = new WeakMap();
     const allowed = (field, text) => isRial(field)
         ? allowsRial(text, Number(field.dataset.maxRialDigits))
-        : /^[0-9]*\.?[0-9]*$/.test(normalize(text));
+        : allowsPercent(text);
 
     rows.addEventListener('change', event => {
         if (!event.target.matches('[data-deposit-mode]')) return;
@@ -64,7 +86,9 @@ export function wireQuoteInputs(rows) {
 
     rows.addEventListener('focusin', event => {
         const field = event.target;
-        if (field.matches(selector) && allowed(field, field.value)) lastValid.set(field, field.value);
+        if (!field.matches(selector)) return;
+        if (allowed(field, field.value)) lastValid.set(field, field.value);
+        if (isDefaultZero(field)) field.select();
     });
 
     rows.addEventListener('beforeinput', event => {
@@ -80,8 +104,16 @@ export function wireQuoteInputs(rows) {
             lastValid.set(field, field.value);
             return;
         }
-        if (event.data != null && !allowed(field, field.value.slice(0, start) + event.data + field.value.slice(end))) {
-            event.preventDefault();
+        if (event.data != null) {
+            const replaceDefault = isDefaultZero(field);
+            const candidate = replaceDefault ? event.data : field.value.slice(0, start) + event.data + field.value.slice(end);
+            if (!allowed(field, candidate)) {
+                event.preventDefault();
+            } else if (replaceDefault && event.cancelable) {
+                event.preventDefault();
+                field.setRangeText(event.data, 0, field.value.length, 'end');
+                clean(field);
+            }
         }
     });
 
@@ -89,26 +121,28 @@ export function wireQuoteInputs(rows) {
         const field = event.target;
         if (!field.matches(selector) || !event.clipboardData) return;
         const text = event.clipboardData.getData('text/plain').trim();
-        const start = field.selectionStart;
-        const end = field.selectionEnd;
+        const replaceDefault = isDefaultZero(field);
+        const start = replaceDefault ? 0 : field.selectionStart;
+        const end = replaceDefault ? field.value.length : field.selectionEnd;
         event.preventDefault();
         if (!allowed(field, field.value.slice(0, start) + text + field.value.slice(end))) return;
         field.setRangeText(text, start, end, 'end');
-        if (isRial(field)) formatField(field);
-        lastValid.set(field, field.value);
+        clean(field);
     });
 
     function clean(field) {
         if (!field.matches(selector)) return;
+        if (!allowed(field, field.value)) {
+            field.value = lastValid.get(field) ?? '';
+            return;
+        }
+        field.removeAttribute('data-default-zero');
         if (isRial(field)) {
-            if (!allowed(field, field.value)) {
-                field.value = lastValid.get(field) ?? '';
-                return;
-            }
             formatField(field);
-        } else if (!allowed(field, field.value)) {
-            const [whole, ...fraction] = normalize(field.value).replace(/[^0-9.]/g, '').split('.');
-            field.value = fraction.length ? whole + '.' + fraction.join('') : whole;
+        } else {
+            const position = field.selectionStart;
+            field.value = formatPercent(field.value);
+            field.setSelectionRange(position, position);
         }
         lastValid.set(field, field.value);
     }
@@ -117,6 +151,8 @@ export function wireQuoteInputs(rows) {
 
     rows.querySelectorAll('.quote-row').forEach(offer => {
         updateDeposit(offer);
-        offer.querySelectorAll('input[data-rial]').forEach(field => { if (allowed(field, field.value)) clean(field); });
+        offer.querySelectorAll('input[data-rial]').forEach(field => {
+            if (allowed(field, field.value)) field.value = formatRial(field.value);
+        });
     });
 }

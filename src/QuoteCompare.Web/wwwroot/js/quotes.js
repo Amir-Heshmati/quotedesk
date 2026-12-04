@@ -30,7 +30,9 @@ if (rows && add && rows.firstElementChild) {
         if (rows.children.length >= 10) return;
         const offer = offerTemplate.cloneNode(true);
         offer.querySelectorAll('input').forEach(input => {
-            input.value = /\.(Price|Shipping|DepositValue)$/.test(input.name) ? '۰' : '';
+            const defaultsToZero = /\.(Price|Shipping|DepositValue)$/.test(input.name);
+            input.value = defaultsToZero ? '۰' : '';
+            input.dataset.defaultZero = String(defaultsToZero);
             input.classList.remove('input-validation-error');
             input.removeAttribute('aria-invalid');
         });
